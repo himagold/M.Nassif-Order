@@ -45,8 +45,8 @@ function mClose(){$('mdr').classList.remove('on');$('mdr').setAttribute('aria-hi
 function mbar(){if($('mgbar'))return;var b=mel('<div class="mgbar" id="mgbar"><button type="button" id="mgf2">الفلاتر</button><span>المدير: <b id="mgbn"></b> · <span id="mgcount"></span></span><button type="button" id="mgx2" class="sec">خروج</button></div>');
  var t=$('top');t.parentNode.insertBefore(b,t.nextSibling);$('mgbn').textContent=MGRU;$('mgf2').onclick=mOpen;$('mgx2').onclick=mout}
 function combo(id,arr,pick){var inp=$(id),box=$(id+'l');inp.setAttribute('role','combobox');inp.setAttribute('aria-autocomplete','list');
- function draw(){var q=inp.value.trim().toLowerCase(),m=arr.filter(function(v){return !q||String(v).toLowerCase().indexOf(q)>=0});box.replaceChildren();
+ function draw(all){var q=all?'':inp.value.trim().toLowerCase(),m=arr.filter(function(v){return !q||String(v).toLowerCase().indexOf(q)>=0});box.replaceChildren();
   if(!q&&id!=='mm'){var a=document.createElement('button');a.type='button';a.textContent='الكل';a.className='cba';a.onmousedown=function(e){e.preventDefault()};a.onclick=function(){inp.value='';box.hidden=true;pick&&pick('')};box.appendChild(a)}
-  m.forEach(function(v){var b=document.createElement('button');b.type='button';b.textContent=v;b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){inp.value=v;box.hidden=true;inp.blur();pick&&pick(v)};box.appendChild(b)});
+  m.forEach(function(v){var b=document.createElement('button');b.type='button';b.textContent=v;if(v===inp.value)b.className='cur';b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){inp.value=v;box.hidden=true;inp.blur();pick&&pick(v)};box.appendChild(b)});
   if(!m.length){var e=document.createElement('p');e.textContent='لا نتائج';box.appendChild(e)}box.hidden=false}
- inp.addEventListener('focus',draw);inp.addEventListener('input',draw);inp.addEventListener('blur',function(){setTimeout(function(){box.hidden=true},150)})}
+ inp.addEventListener('focus',function(){draw(true);try{inp.select()}catch(e){}});inp.addEventListener('click',function(){if(box.hidden)draw(true)});inp.addEventListener('input',function(){draw(false)});inp.addEventListener('blur',function(){setTimeout(function(){box.hidden=true;if(pick&&!inp.value.trim()&&id!=='mm')pick('');else if(pick&&arr.indexOf(inp.value)<0){inp.value=MF[id]||''}},150)})}
