@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""يبني نسخة التطبيق (PWA) من index.html لصفحة طلبيات الزبائن.
+الاستخدام: python3 build_pwa.py <artifact-index.html> <img-dir> <out-dir>"""
+import sys, re, os, shutil, json, time, hashlib
+src, imgdir, out = sys.argv[1:4]
+s = open(src, encoding='utf8').read()
+# الملف المنشور على Claude فيه غلاف خارجي؛ نأخذ المستند الداخلي
+i = s.lower().find('<!doctype html>', 20)
+if i > 0:
+    s = s[i:]
+    j = s.rfind('</html>'); s = s[:j+7]
+    j = s.rfind('</html>', 0, len(s)-7)
+    if j > 0 and s[j:].strip().endswith('</body></html>') and s[:j].rstrip().endswith('</script></body>'): s = s[:j+7]
+HEAD = ('<link rel="manifest" href="manifest.webmanifest">'
+        '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
+        '<link rel="icon" type="image/png" href="icon-192.png">'
+        '<meta name="apple-mobile-web-app-capable" content="yes">'
+        '<meta name="mobile-web-app-capable" content="yes">'
+        '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
+        '<meta name="apple-mobile-web-app-title" content="طلبيات ناصيف">'
+        '<meta name="theme-color" content="#1b344d">')
+assert '</title>' in s
+s = s.replace('</title>', '</title>' + HEAD, 1)
+# شريط التثبيت تحت الهيدر
+BAR = ('<style>#inst{display:flex;margin:8px 16px 0;padding:10px 12px;border-radius:12px;background:var(--pan);border:1px solid var(--line);gap:10px;align-items:center;font-size:14px}#inst[hidden],#instb[hidden]{display:none}</style><div id="inst" hidden>'
+       '<span id="instt" style="flex:1"></span>'
+       '<button id="instb" type="button" hidden style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:#1b344d;color:#fff">تثبيت</button>'
+       '<button id="instx" type="button" aria-label="إغلاق" style="font:inherit;border:0;background:none;color:var(--mut);font-size:20px;padding:4px 8px">×</button></div>')
+k = '<p class="msg" id="msg"'
+assert k in s
+s = s.replace(k, BAR + k, 1)
+# تذكّر كود الزبون على الجهاز
+k = 'function gate(){'
+assert k in s
+WRAP = ("var _pk=parseKey;parseKey=function(k){k=String(k||'').trim();return _pk(k).then(function(c){try{if(c&&!c.off)LS.set('lastk',k);"
+        "else if(LS.get('lastk')===k)localStorage.removeItem('lastk')}catch(e){}return c})};\n")
+s = s.replace(k, WRAP + k, 1)
+k = 'var uk=urlKey();'
+assert k in s
+s = s.replace(k, "var uk=urlKey()||(LS.get('lastk')||'');", 1)
+PWA = r"""<script>(function(){
+var sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+var b=document.getElementById('inst');if(!b||sa)return;
+var st=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+if(st('instx')==='1')return;
+var t=document.getElementById('instt'),ib=document.getElementById('instb'),ua=navigator.userAgent,ev=null;
+var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(ios){t.textContent=/CriOS|FxiOS|EdgiOS/.test(ua)?'لتثبيت التطبيق افتح هذا الرابط في Safari، ثم زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».':'لتثبيت التطبيق: اضغط زر المشاركة بالأسفل ثم «إضافة إلى الشاشة الرئيسية».';b.hidden=false}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;t.textContent='ثبّت تطبيق الطلبيات على جوالك ليفتح من أيقونة مباشرة.';ib.hidden=false;b.hidden=false});
+ib.onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){ev=null;b.hidden=true})};
+window.addEventListener('appinstalled',function(){b.hidden=true});
+document.getElementById('instx').onclick=function(){b.hidden=true;try{localStorage.setItem('instx','1')}catch(e){}};
+})();</script>"""
+j = s.rfind('</body>')
+s = s[:j] + PWA + s[j:]
+os.makedirs(out, exist_ok=True)
+open(os.path.join(out, 'index.html'), 'w', encoding='utf8').write(s)
+oi = os.path.join(out, 'img')
+if os.path.abspath(imgdir) != os.path.abspath(oi):
+    shutil.rmtree(oi, ignore_errors=True); shutil.copytree(imgdir, oi)
+imgs = sorted('img/' + f for f in os.listdir(oi))
+man = {"name": "طلبيات محمد ناصيف", "short_name": "طلبيات ناصيف", "lang": "ar", "dir": "rtl",
+       "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+       "background_color": "#1b344d", "theme_color": "#1b344d",
+       "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+                 {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+                 {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+json.dump(man, open(os.path.join(out, 'manifest.webmanifest'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+ver = hashlib.sha1((s + ''.join(imgs)).encode()).hexdigest()[:10]
+sw = """const V='nasif-%s';
+const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const IMGS=%s;
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>Promise.allSettled(IMGS.map(u=>c.add(u))))))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+ if(r.mode==='navigate'||(u.origin===location.origin&&/\\/(index\\.html)?$/.test(u.pathname))){
+  e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put('index.html',cp));return res}).catch(()=>caches.match('index.html',{ignoreSearch:true})));return}
+ if(u.origin===location.origin||/fonts\\.(googleapis|gstatic)\\.com$/.test(u.hostname)){
+  e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res})))}
+});
+""" % (ver, json.dumps(imgs))
+open(os.path.join(out, 'sw.js'), 'w', encoding='utf8').write(sw)
+open(os.path.join(out, '.nojekyll'), 'w').write('')
+print('ok', ver, len(imgs), 'images')
