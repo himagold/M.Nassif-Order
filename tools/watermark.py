@@ -9,17 +9,20 @@ def font(sz):
     return f
 def mark_tile(base, box, text):
     x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0
-    sz = max(14, int(w * 1.25 / max(6, len(text))))
+    sz = max(10, int(w * 0.5 / max(6, len(text))))
     f = font(sz)
-    tw = int(f.getlength(text)) + 20; th = int(sz * 1.6)
+    tw = int(f.getlength(text)) + 8; th = int(sz * 1.5)
     layer = Image.new('RGBA', (tw, th), (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
-    d.text((tw / 2, th / 2), text, font=f, anchor='mm', fill=(255, 255, 255, 120), stroke_width=max(1, sz // 18), stroke_fill=(27, 52, 77, 90))
-    layer = layer.rotate(35, expand=True, resample=Image.BICUBIC)
+    d.text((tw / 2, th / 2), text, font=f, anchor='mm', fill=(255, 255, 255, 46), stroke_width=1, stroke_fill=(27, 52, 77, 22))
+    layer = layer.rotate(30, expand=True, resample=Image.BICUBIC)
     over = Image.new('RGBA', base.size, (0, 0, 0, 0))
-    for fy in (0.30, 0.68):
-        cx, cy = x0 + w // 2, y0 + int(h * fy)
-        over.alpha_composite(layer, (cx - layer.width // 2, cy - layer.height // 2))
-    # قصّ على حدود الموديل فقط
+    sx, sy = max(layer.width * 0.9, w / 3.2), max(layer.height * 0.9, h / 6.5)
+    r = 0; y = y0 - layer.height / 2
+    while y < y1:
+        x = x0 - layer.width / 2 + (sx / 2 if r % 2 else 0)
+        while x < x1:
+            over.alpha_composite(layer, (int(x), int(y))); x += sx
+        y += sy; r += 1
     mask = Image.new('L', base.size, 0); ImageDraw.Draw(mask).rectangle(box, fill=255)
     over.putalpha(Image.composite(over.getchannel('A'), Image.new('L', base.size, 0), mask))
     base.alpha_composite(over)
