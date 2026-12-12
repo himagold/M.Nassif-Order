@@ -65,8 +65,14 @@ s = s[:j] + PWA + s[j:]
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf8').write(s)
 oi = os.path.join(out, 'img')
-if os.path.abspath(imgdir) != os.path.abspath(oi):
-    shutil.rmtree(oi, ignore_errors=True); shutil.copytree(imgdir, oi)
+sys.path.insert(0, here)
+from watermark import watermark
+di = s.find('id="d"'); dj = s.find('>', di) + 1; dk = s.find('</script>', dj)
+ITEMS = json.loads(s[dj:dk])['items']
+shutil.rmtree(oi, ignore_errors=True); os.makedirs(oi)
+for fn in sorted(os.listdir(imgdir)):
+    f = fn.rsplit('.', 1)[0]
+    watermark(os.path.join(imgdir, fn), os.path.join(oi, fn), [(x['x'], x['y'], x['b']) for x in ITEMS if x.get('f') == f])
 imgs = sorted('img/' + f for f in os.listdir(oi))
 man = {"name": "طلبيات محمد ناصيف", "short_name": "طلبيات ناصيف", "lang": "ar", "dir": "rtl",
        "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
