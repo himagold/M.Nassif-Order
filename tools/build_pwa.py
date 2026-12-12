@@ -20,7 +20,7 @@ HEAD = ('<link rel="manifest" href="manifest.webmanifest">'
         '<meta name="apple-mobile-web-app-capable" content="yes">'
         '<meta name="mobile-web-app-capable" content="yes">'
         '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
-        '<meta name="apple-mobile-web-app-title" content="طلبيات ناصيف">'
+        '<meta name="apple-mobile-web-app-title" content="M.Nassif Order">'
         '<meta name="theme-color" content="#1b344d">')
 assert '</title>' in s
 s = s.replace('</title>', '</title>' + HEAD, 1)
@@ -74,7 +74,7 @@ for fn in sorted(os.listdir(imgdir)):
     f = fn.rsplit('.', 1)[0]
     watermark(os.path.join(imgdir, fn), os.path.join(oi, fn), [(x['x'], x['y'], x['b']) for x in ITEMS if x.get('f') == f])
 imgs = sorted('img/' + f for f in os.listdir(oi))
-man = {"name": "طلبيات محمد ناصيف", "short_name": "طلبيات ناصيف", "lang": "ar", "dir": "rtl",
+man = {"name": "طلبيات محمد ناصيف", "short_name": "M.Nassif Order", "lang": "ar", "dir": "rtl",
        "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
        "background_color": "#1b344d", "theme_color": "#1b344d",
        "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
