@@ -3,6 +3,9 @@
 الاستخدام: python3 build_pwa.py <artifact-index.html> <img-dir> <out-dir>"""
 import sys, re, os, shutil, json, time, hashlib
 src, imgdir, out = sys.argv[1:4]
+here = os.path.dirname(os.path.abspath(__file__))
+mgr_file = sys.argv[4] if len(sys.argv) > 4 else os.path.join(here, 'managers.json')
+MGRH = json.load(open(mgr_file)) if os.path.exists(mgr_file) else {}
 s = open(src, encoding='utf8').read()
 # الملف المنشور على Claude فيه غلاف خارجي؛ نأخذ المستند الداخلي
 i = s.lower().find('<!doctype html>', 20)
@@ -22,7 +25,7 @@ HEAD = ('<link rel="manifest" href="manifest.webmanifest">'
 assert '</title>' in s
 s = s.replace('</title>', '</title>' + HEAD, 1)
 # شريط التثبيت تحت الهيدر
-BAR = ('<style>#inst{display:flex;margin:8px 16px 0;padding:10px 12px;border-radius:12px;background:var(--pan);border:1px solid var(--line);gap:10px;align-items:center;font-size:14px}#inst[hidden],#instb[hidden]{display:none}</style><div id="inst" hidden>'
+BAR = ('<style>.mgl{display:block;margin:18px auto 0;font:inherit;font-size:14px;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:44px}.mgp{display:grid;gap:10px;max-width:460px;margin:12px auto;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--pan)}.mgp[hidden]{display:none}.mgp label{display:grid;gap:4px;font-weight:700;font-size:14px}.mgp input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}.mgp button,.mgbar button{font:inherit;font-weight:700;min-height:44px;border:0;border-radius:10px;background:#1b344d;color:#fff;padding:8px 14px;cursor:pointer}.mgpanel{margin:12px 16px}.mgh{display:flex;justify-content:space-between;align-items:center;gap:8px}.mgh button{background:var(--bg);color:var(--fg);border:1px solid var(--line)}.mgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 16px 0;padding:8px 12px;border-radius:12px;background:#fdf3e1;color:#7a4b00;font-size:14px}.mgbar span{flex:1}.mgbar button{min-height:38px;font-size:14px}#inst{display:flex;margin:8px 16px 0;padding:10px 12px;border-radius:12px;background:var(--pan);border:1px solid var(--line);gap:10px;align-items:center;font-size:14px}#inst[hidden],#instb[hidden]{display:none}</style><div id="inst" hidden>'
        '<span id="instt" style="flex:1"></span>'
        '<button id="instb" type="button" hidden style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:#1b344d;color:#fff">تثبيت</button>'
        '<button id="instx" type="button" aria-label="إغلاق" style="font:inherit;border:0;background:none;color:var(--mut);font-size:20px;padding:4px 8px">×</button></div>')
@@ -34,10 +37,14 @@ k = 'function gate(){'
 assert k in s
 WRAP = ("var _pk=parseKey;parseKey=function(k){k=String(k||'').trim();return _pk(k).then(function(c){try{if(c&&!c.off)LS.set('lastk',k);"
         "else if(LS.get('lastk')===k)localStorage.removeItem('lastk')}catch(e){}return c})};\n")
-s = s.replace(k, WRAP + k, 1)
+MGR = open(os.path.join(here, 'mgr_snippet.js'), encoding='utf8').read().replace('__MGR_HASHES__', json.dumps(MGRH))
+s = s.replace(k, WRAP + MGR + k, 1)
+k2 = "'طلبية من: '+MK"
+assert s.count(k2) == 2
+s = s.replace(k2, "'طلبية من: '+MK+(MGRON?' (بواسطة المدير '+MGRU+')':'')")
 k = 'var uk=urlKey();'
 assert k in s
-s = s.replace(k, "var uk=urlKey()||(LS.get('lastk')||'');", 1)
+s = s.replace(k, "var uk=urlKey()||(MGRU?'':(LS.get('lastk')||''));if(!uk&&MGRU){showMgr()}else ", 1)
 PWA = r"""<script>(function(){
 var sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}

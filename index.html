@@ -83,7 +83,7 @@ input,select,textarea{font-size:16px!important;max-width:100%}.gate{width:100%;m
 <span class="lg" role="img" aria-label="شعار محمد ناصيف"></span>
 <button class="acb" id="acb" type="button" hidden>حسابي</button>
 </div>
-<style>#inst{display:flex;margin:8px 16px 0;padding:10px 12px;border-radius:12px;background:var(--pan);border:1px solid var(--line);gap:10px;align-items:center;font-size:14px}#inst[hidden],#instb[hidden]{display:none}</style><div id="inst" hidden><span id="instt" style="flex:1"></span><button id="instb" type="button" hidden style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:#1b344d;color:#fff">تثبيت</button><button id="instx" type="button" aria-label="إغلاق" style="font:inherit;border:0;background:none;color:var(--mut);font-size:20px;padding:4px 8px">×</button></div><p class="msg" id="msg" aria-live="polite" style="padding:0 16px"></p>
+<style>.mgl{display:block;margin:18px auto 0;font:inherit;font-size:14px;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:44px}.mgp{display:grid;gap:10px;max-width:460px;margin:12px auto;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--pan)}.mgp[hidden]{display:none}.mgp label{display:grid;gap:4px;font-weight:700;font-size:14px}.mgp input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}.mgp button,.mgbar button{font:inherit;font-weight:700;min-height:44px;border:0;border-radius:10px;background:#1b344d;color:#fff;padding:8px 14px;cursor:pointer}.mgpanel{margin:12px 16px}.mgh{display:flex;justify-content:space-between;align-items:center;gap:8px}.mgh button{background:var(--bg);color:var(--fg);border:1px solid var(--line)}.mgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 16px 0;padding:8px 12px;border-radius:12px;background:#fdf3e1;color:#7a4b00;font-size:14px}.mgbar span{flex:1}.mgbar button{min-height:38px;font-size:14px}#inst{display:flex;margin:8px 16px 0;padding:10px 12px;border-radius:12px;background:var(--pan);border:1px solid var(--line);gap:10px;align-items:center;font-size:14px}#inst[hidden],#instb[hidden]{display:none}</style><div id="inst" hidden><span id="instt" style="flex:1"></span><button id="instb" type="button" hidden style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:#1b344d;color:#fff">تثبيت</button><button id="instx" type="button" aria-label="إغلاق" style="font:inherit;border:0;background:none;color:var(--mut);font-size:20px;padding:4px 8px">×</button></div><p class="msg" id="msg" aria-live="polite" style="padding:0 16px"></p>
 <div class="gate" id="gate" hidden><p>أدخل كود الطلبية (كلمة السر) الذي أرسله لك المورّد، :</p><textarea id="gi" rows="3" dir="auto" autocomplete="off" placeholder="الكود"></textarea><button id="gb" type="button">فتح</button><p class="msg" id="ge"></p></div>
 <div id="main" hidden>
 <div class="ov" id="ov" hidden></div>
@@ -130,12 +130,12 @@ function tile(x){var w=document.createElement('div');w.className='pic';var im=do
 function add(c,d){$('msg').style.color='';var x=by[c],n=(B[c]||0)+d;if(n>x.m){$('msg').textContent='وصلت لأقصى كمية متاحة من '+c+'.';n=x.m}else $('msg').textContent='';if(n<=0)delete B[c];else B[c]=n;save();render()}
 function btn(t,l,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',l);b.onclick=f;return b}
 function qty(c){var q=document.createElement('div');q.className='q';q.appendChild(btn('−','إنقاص',function(){add(c,-1)}));var s=document.createElement('span');s.textContent=B[c]||0;q.appendChild(s);q.appendChild(btn('+','زيادة',function(){add(c,1)}));return q}
-function msgText(){var k=Object.keys(B),t=0,l=['طلبية من: '+MK,'رقم الطلبية: '+(k.length?pn():''),''];k.forEach(function(c){t+=B[c];l.push(c+' × '+B[c]+' درزن')});l.push('','الإجمالي: '+k.length+' موديل، '+t+' درزن');return l.join('\n')}
+function msgText(){var k=Object.keys(B),t=0,l=['طلبية من: '+MK+(MGRON?' (بواسطة المدير '+MGRU+')':''),'رقم الطلبية: '+(k.length?pn():''),''];k.forEach(function(c){t+=B[c];l.push(c+' × '+B[c]+' درزن')});l.push('','الإجمالي: '+k.length+' موديل، '+t+' درزن');return l.join('\n')}
 function pn(){var n=LS.get('pn_'+MK);if(!n){var d=new Date(),z=function(x){return('0'+x).slice(-2)};n=z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+'-'+z(Math.floor(Math.random()*100));LS.set('pn_'+MK,n)}return n}
 function OS(){return(D.os&&D.os[MK])||{}}
 function orders(){try{return JSON.parse(LS.get('o_'+MK)||'[]')}catch(e){return[]}}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function oText(o){var t=0,l=['طلبية من: '+MK,'رقم الطلبية: '+(o.n||'-')+' (إعادة إرسال)',''];o.i.forEach(function(r){t+=r[1];l.push(r[0]+' × '+r[1]+' درزن')});l.push('','الإجمالي: '+o.i.length+' موديل، '+t+' درزن');return l.join('\n')}
+function oText(o){var t=0,l=['طلبية من: '+MK+(MGRON?' (بواسطة المدير '+MGRU+')':''),'رقم الطلبية: '+(o.n||'-')+' (إعادة إرسال)',''];o.i.forEach(function(r){t+=r[1];l.push(r[0]+' × '+r[1]+' درزن')});l.push('','الإجمالي: '+o.i.length+' موديل، '+t+' درزن');return l.join('\n')}
 function fd(d){try{return new Date(d).toLocaleString('ar-KW',{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return new Date(d).toISOString().slice(0,16)}}
 function showAcc(v){var a=$('acc');$('main').classList.toggle('acct',v);a.hidden=!v;if(v){open=false;$('dr').classList.remove('open');$('main').classList.remove('cart');drawAcc()}try{window.scrollTo(0,0)}catch(e){}setTimeout(watch,300);place()}
 function drawAcc(){var a=$('acc');a.replaceChildren();a.appendChild(el('h2',null,'حساب '+MK));
@@ -185,8 +185,36 @@ $('cp').onclick=function(){var t=msgText(),done=function(){$('hn').textContent='
 $('q').oninput=function(){flt.q=this.value.trim().toLowerCase();lim=40;render()};
 $('more').onclick=function(){lim+=40;render()};
 var _pk=parseKey;parseKey=function(k){k=String(k||'').trim();return _pk(k).then(function(c){try{if(c&&!c.off)LS.set('lastk',k);else if(LS.get('lastk')===k)localStorage.removeItem('lastk')}catch(e){}return c})};
+var MH={},MGRU=null,MGRON=false;try{MGRU=localStorage.getItem('mgr')}catch(e){}if(MGRU&&!MH[MGRU])MGRU=null;
+async function mhash(u,p){var en=new TextEncoder();var k=await crypto.subtle.importKey('raw',en.encode(p),'PBKDF2',false,['deriveBits']);var b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:en.encode('nassif-orders|'+u),iterations:200000},k,256);return Array.from(new Uint8Array(b)).map(function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
+function mel(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+var _gate=gate;gate=function(){_gate();if($('mgo'))return;var g=$('gate');
+ var b=mel('<button type="button" id="mgo" class="mgl">دخول المدير</button>');
+ var f=mel('<form id="mgf" class="mgp" hidden><label>اسم المستخدم<input id="mgu" autocomplete="username" list="mgul" required></label><datalist id="mgul"><option value="ibrahim"><option value="mohamed"></datalist><label>كلمة السر<input id="mgpw" type="password" autocomplete="current-password" required></label><button type="submit">دخول</button><p class="msg" id="mge"></p></form>');
+ g.appendChild(b);g.appendChild(f);b.onclick=function(){f.hidden=!f.hidden;if(!f.hidden)$('mgu').focus()};
+ f.onsubmit=function(e){e.preventDefault();var u=$('mgu').value.trim().toLowerCase(),p=$('mgpw').value;$('mge').textContent='';
+  if(!Object.keys(MH).length){$('mge').textContent='لم يتم تفعيل كلمات سر المدير بعد.';return}
+  if(!MH[u]){$('mge').textContent='اسم المستخدم أو كلمة السر غير صحيحة.';return}
+  $('mge').textContent='جارٍ التحقق…';
+  mhash(u,p).then(function(h){if(h===MH[u]){try{localStorage.setItem('mgr',u)}catch(e){}MGRU=u;$('mgpw').value='';$('gate').hidden=true;showMgr()}else $('mge').textContent='اسم المستخدم أو كلمة السر غير صحيحة.'}).catch(function(){$('mge').textContent='المتصفح لا يدعم التحقق. افتح الرابط من Safari أو Chrome.'})}};
+function mout(){try{localStorage.removeItem('mgr')}catch(e){}location.href=location.pathname}
+function showMgr(){var M=D.cb&&D.cb.m||[],it=all.filter(function(x){return x.m>=1&&x.r>0});
+ function uniq(k){var v={};it.forEach(function(x){if(x[k])v[x[k]]=1});return Object.keys(v).sort()}
+ function dl(id,arr){return '<datalist id="'+id+'">'+arr.map(function(v){return '<option value="'+String(v).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})+'">'}).join('')+'</datalist>'}
+ var F=[['mb','البراند','b'],['mk','الفئة','k'],['mt','الموسم','t'],['mu','القصة','u'],['mp','عدد القطع','p']];
+ var h='<section class="mgp mgpanel" id="mgpanel"><div class="mgh"><b>وضع المدير: <span id="mgn"></span></b><button type="button" id="mgx">خروج</button></div>'+
+ '<label>السوق<input id="mm" list="mml" placeholder="اكتب أو اختر السوق" required autocomplete="off"></label>'+dl('mml',M.map(function(m){return m[1]}))+
+ F.map(function(f){return '<label>'+f[1]+'<input id="'+f[0]+'" list="'+f[0]+'l" placeholder="الكل" autocomplete="off"></label>'+dl(f[0]+'l',uniq(f[2]))}).join('')+
+ '<label>أقل كمية متوفرة (درزن)<input id="mmin" type="number" min="0" step="1" value="0" inputmode="numeric"></label>'+
+ '<button type="button" id="mgs">فتح الطلبية</button><p class="msg" id="mgse"></p></section>';
+ var p=mel(h);$('gate').parentNode.insertBefore(p,$('gate'));$('mgn').textContent=MGRU;$('mgx').onclick=mout;
+ $('mgs').onclick=function(){var nm=$('mm').value.trim(),ok=M.some(function(m){return m[1]===nm});if(!ok){$('mgse').textContent='اختر السوق من القائمة.';return}
+  var cf={n:nm,m:Math.max(0,Number($('mmin').value)||0),show:0,cap:0,F:{}};F.forEach(function(f){var v=$(f[0]).value.trim();cf.F[f[2]==='k'?'c':f[2]==='u'?'k':f[2]]=v?[v]:[]});
+  MGRON=true;p.remove();start(cf);mbar()}}
+function mbar(){if($('mgbar'))return;var b=mel('<div class="mgbar" id="mgbar"><span>وضع المدير: <b id="mgbn"></b></span><button type="button" id="mgc">تغيير السوق</button><button type="button" id="mgx2">خروج</button></div>');
+ var t=$('top');t.parentNode.insertBefore(b,t.nextSibling);$('mgbn').textContent=MGRU;$('mgc').onclick=function(){location.href=location.pathname};$('mgx2').onclick=mout}
 function gate(){$('gate').hidden=false;$('gb').onclick=function(){$('ge').textContent='';parseKey($('gi').value).then(function(c){if(c&&!c.off)start(c);else $('ge').textContent=c&&c.off?'هذا الكود موقوف. تواصل مع المورّد.':'الكود غير صحيح.'})}}
-var uk=urlKey()||(LS.get('lastk')||'');if(uk)parseKey(uk).then(function(c){if(c&&!c.off)start(c);else{gate();$('ge').textContent=c&&c.off?'هذا الكود موقوف. تواصل مع المورّد.':'الكود غير صحيح.'}});else gate();
+var uk=urlKey()||(MGRU?'':(LS.get('lastk')||''));if(!uk&&MGRU){showMgr()}else if(uk)parseKey(uk).then(function(c){if(c&&!c.off)start(c);else{gate();$('ge').textContent=c&&c.off?'هذا الكود موقوف. تواصل مع المورّد.':'الكود غير صحيح.'}});else gate();
 })();
 </script><script>(function(){
 var sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
