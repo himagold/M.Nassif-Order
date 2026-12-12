@@ -81,11 +81,15 @@ man = {"name": "طلبيات محمد ناصيف", "short_name": "طلبيات �
                  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
                  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
 json.dump(man, open(os.path.join(out, 'manifest.webmanifest'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
-ver = hashlib.sha1((s + ''.join(imgs)).encode()).hexdigest()[:10]
+hh = hashlib.sha1(s.encode())
+for u in imgs: hh.update(open(os.path.join(out, u), 'rb').read())
+for u in ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png']:
+    if os.path.exists(os.path.join(out, u)): hh.update(open(os.path.join(out, u), 'rb').read())
+ver = hh.hexdigest()[:10]
 sw = """const V='nasif-%s';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 const IMGS=%s;
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>Promise.allSettled(IMGS.map(u=>c.add(u))))))});
+self.addEventListener('install',e=>{self.skipWaiting();const R=u=>new Request(u,{cache:'reload'});e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(R)).then(()=>Promise.allSettled(IMGS.map(u=>c.add(R(u)))))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(r.mode==='navigate'||(u.origin===location.origin&&/\\/(index\\.html)?$/.test(u.pathname))){
