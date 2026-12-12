@@ -196,7 +196,7 @@ var st=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
 if(st('instx')==='1')return;
 var t=document.getElementById('instt'),ib=document.getElementById('instb'),ua=navigator.userAgent,ev=null;
 var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-if(ios){t.textContent=/CriOS|FxiOS|EdgiOS/.test(ua)?'لتثبيت التطبيق افتح هذا الرابط في Safari، ثم زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».':'لتثبيت التطبيق: اضغط زر المشاركة بالأسفل ثم «إضافة إلى الشاشة الرئيسية».';b.hidden=false}
+if(ios){t.textContent=/CriOS|FxiOS|EdgiOS/.test(ua)?'لتثبيت التطبيق افتح هذا الرابط في Safari، ثم زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».':'لتثبيت التطبيق: اضغط زر المشاركة (أو ⋯ ثم مشاركة) واختر «إضافة إلى الشاشة الرئيسية».';b.hidden=false}
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;t.textContent='ثبّت تطبيق الطلبيات على جوالك ليفتح من أيقونة مباشرة.';ib.hidden=false;b.hidden=false});
 ib.onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){ev=null;b.hidden=true})};
 window.addEventListener('appinstalled',function(){b.hidden=true});
