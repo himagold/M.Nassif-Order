@@ -1,11 +1,11 @@
-const V='nasif-cf32544fd8';
+const V='nasif-c1163241cf';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 const IMGS=["img/036cd2bb03533f4c8ef8b95980b4d4d9.jpg", "img/0a98d772fc4ef380304a9ebc06ea32d4.jpg", "img/15603d33dacdf8aca4317b6cb09e8159.jpg", "img/1c8f51ea0cfaf5bd2b5a565bbb24afa1.jpg", "img/242021486c247037692112e08236b2a1.jpg", "img/2791aec8315979504032e1d36e5cc789.jpg", "img/2a6ea87fd460e060e349bc585dce6088.jpg", "img/35567a26f8317254442e08352e307d12.jpg", "img/385c5a34112d58f6cd2d2e88456d2c6f.jpg", "img/3dd9fc2b8d7f64ea57f218487c656b18.jpg", "img/3f354df057ffd8dc33e190bca51747f6.jpg", "img/48f1e53a325380072cb884b57f838620.jpg", "img/69a979d5a5256bbc28086f04ef5931a5.jpg", "img/6b3ec3b1eb46b69299533d1369c41661.jpg", "img/70e375d425345bd25644bd289012bef7.jpg", "img/73f381badbbccfd3127a0b4680570c4a.jpg", "img/76e7776e20ebd584df89d69ba3705f94.jpg", "img/92a7b671db0ba6fae9cdc43de7fffcd5.jpg", "img/9338dd70765f93d2d448e992b405506d.jpg", "img/9eab27350bbacea4a3fca259d55679c0.jpg", "img/9ee14d14889f681f18588a984d63a822.jpg", "img/b21390741475a041adb77d3d21154846.jpg", "img/c7d1fcd56e6bceef6496fc2711495339.jpg", "img/e569a9861e9ebc683f18312c665f5b7b.jpg", "img/e73ab6bc7494cf0eaaa0d5084e775ead.jpg", "img/e944950100fbea7a526c3e374caca1e9.jpg"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>Promise.allSettled(IMGS.map(u=>c.add(u))))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(r.mode==='navigate'||(u.origin===location.origin&&/\/(index\.html)?$/.test(u.pathname))){
-  e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put('index.html',cp));return res}).catch(()=>caches.match('index.html',{ignoreSearch:true})));return}
+  e.respondWith(fetch(r.url,{cache:'no-cache'}).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put('index.html',cp));return res}).catch(()=>caches.match('index.html',{ignoreSearch:true})));return}
  if(u.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){
   e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res})))}
 });

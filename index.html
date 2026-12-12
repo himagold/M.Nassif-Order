@@ -243,7 +243,7 @@ var uk=urlKey()||(MGRU?'':(LS.get('lastk')||''));if(!uk&&MGRU){showMgr()}else if
 </script><script>(function(){
 document.addEventListener('contextmenu',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault()});
 var sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}catch(e){}
 var b=document.getElementById('inst');if(!b||sa)return;
 var st=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
 if(st('instx')==='1')return;
