@@ -185,7 +185,7 @@ $('cp').onclick=function(){var t=msgText(),done=function(){$('hn').textContent='
 $('q').oninput=function(){flt.q=this.value.trim().toLowerCase();lim=40;render()};
 $('more').onclick=function(){lim+=40;render()};
 var _pk=parseKey;parseKey=function(k){k=String(k||'').trim();return _pk(k).then(function(c){try{if(c&&!c.off)LS.set('lastk',k);else if(LS.get('lastk')===k)localStorage.removeItem('lastk')}catch(e){}return c})};
-var MH={},MGRU=null,MGRON=false;try{MGRU=localStorage.getItem('mgr')}catch(e){}if(MGRU&&!MH[MGRU])MGRU=null;
+var MH={"ibrahim": "373777ccd3bfcaf3c176db2457dec2b111b0edb0fdf984a834f6038aebbd172c"},MGRU=null,MGRON=false;try{MGRU=localStorage.getItem('mgr')}catch(e){}if(MGRU&&!MH[MGRU])MGRU=null;
 async function mhash(u,p){var en=new TextEncoder();var k=await crypto.subtle.importKey('raw',en.encode(p),'PBKDF2',false,['deriveBits']);var b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:en.encode('nassif-orders|'+u),iterations:200000},k,256);return Array.from(new Uint8Array(b)).map(function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
 function mel(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
 var _gate=gate;gate=function(){_gate();if($('mgo'))return;var g=$('gate');
