@@ -161,6 +161,7 @@ function render(){
  var db=$('db');db.replaceChildren();
  if(!k.length){var p=document.createElement('p');p.className='empty';p.style.padding='0';p.textContent='السلة فارغة. اضغط على صورة موديل لإضافته.';db.appendChild(p)}
  k.forEach(function(c){var x=by[c],r=document.createElement('div');r.className='row';var th=document.createElement('div');th.className='t';var im=document.createElement('img');im.src='img/'+x.f+'.jpg';im.style.width='500%';im.style.left=(-x.x*100)+'%';im.style.top=(-x.y*100)+'%';th.appendChild(im);r.appendChild(th);var b=document.createElement('b');b.textContent=c;r.appendChild(b);r.appendChild(qty(c));db.appendChild(r)});
+ relink();
  var rows=I.filter(function(x){return(!flt.q||x.c.toLowerCase().indexOf(flt.q)>=0)&&(!flt.g||x.g===flt.g)&&(!flt.b||x.b===flt.b)&&(!flt.c||x.k===flt.c)});
  var g=$('grid');g.replaceChildren();
  rows.slice(0,lim).forEach(function(x){var c=document.createElement('div');c.className='card';var p=tile(x);p.onclick=function(){add(x.c,1)};if(B[x.c]){var n=document.createElement('i');n.textContent=B[x.c];p.appendChild(n)}c.appendChild(p);var b=document.createElement('b');b.textContent=x.c;c.appendChild(b);if(SHOW!==null){var av=document.createElement('div');av.className='av';var capd=SHOW>0&&x.m>SHOW;av.textContent='المتاح: '+(capd?SHOW+'+':x.m)+' درزن';c.appendChild(av)}var wq=(D.w&&D.w[MK]&&D.w[MK][x.c])||0;var wd=document.createElement('div');wd.className='wd';wd.textContent='سُحب سابقًا: '+wq+' درزن';c.appendChild(wd);c.appendChild(qty(x.c));g.appendChild(c)});
@@ -169,6 +170,13 @@ function render(){
  setTimeout(watch,300);
 }
 function opts(id,key,all){var s=$(id);if(s.options.length)return;var v={};I.forEach(function(x){if(x[key])v[x[key]]=1});var ks=Object.keys(v).sort();if(key==='g'&&ks.length<2){s.parentNode.hidden=true;return}s.parentNode.hidden=false;s.hidden=false;s.appendChild(new Option(all,''));ks.forEach(function(k){s.appendChild(new Option(key==='g'?k.replace(/^\d{3} /,''):k,k))});s.onchange=function(){s.classList.toggle('on',!!s.value);flt[key==='b'?'b':key==='g'?'g':'c']=s.value;lim=40;render()}}
+/* الفلاتر مربوطة ببعض: كل قائمة تعرض بس الاختيارات اللي ليها موديلات مع باقي الفلاتر */
+function relink(){var L=[['fg','g','g','كل المواسم'],['fb','b','b','كل البراندات'],['fc','k','c','كل الفئات']];
+ L.forEach(function(d){var s=$(d[0]);if(!s||!s.options.length||s.parentNode.hidden)return;var v={};
+  I.forEach(function(x){if((!flt.q||x.c.toLowerCase().indexOf(flt.q)>=0)&&L.every(function(e){return e===d||!flt[e[2]]||x[e[1]]===flt[e[2]]})&&x[d[1]])v[x[d[1]]]=1});
+  var cur=flt[d[2]];if(cur)v[cur]=1;var ks=Object.keys(v).sort();
+  var old=[].slice.call(s.options,1).map(function(o){return o.value}).join('|');if(old===ks.join('|'))return;
+  s.replaceChildren(new Option(d[3],''));ks.forEach(function(k){s.appendChild(new Option(d[1]==='g'?k.replace(/^\d{3} /,''):k,k))});s.value=cur||''})}
 /* السلة الجانبية داخل الجزء الظاهر من الشاشة (الصفحة قد تكون في إطار بطول المحتوى) */
 var AVR=null,IO=null;var TOPOFF=0;try{if(window.top!==window.self&&window.matchMedia&&matchMedia('(pointer:coarse)').matches)TOPOFF=100}catch(e){TOPOFF=100}
 function place(){var d=$('dr'),o=$('ov'),tp=$('top');if(tp){var y=(AVR&&AVR.vis)?AVR.t:0,mx=Math.max(0,document.body.offsetHeight-tp.offsetHeight-40);y=Math.max(0,Math.min(y,mx));tp.style.transform='';tp.style.boxShadow=''}var f=$('fab');if(f){var nk=Object.keys(B).length;var bt=(AVR&&AVR.vis)?AVR.b:(window.innerHeight||600);f.hidden=open||!nk||!$('gate').hidden||!$('acc').hidden;f.style.top=Math.max(0,bt-70)+'px'}}
